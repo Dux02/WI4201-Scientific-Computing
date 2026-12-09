@@ -16,5 +16,5 @@ def run(system, strips, overlaps, output, max_iterations):
             rows.append(dict(N=system.N, n=system.n, method="AS-PCG", p=p, ell=ell, delta=ell*system.h, setup_cpu_seconds=setup.seconds, iterations=measured.value.iterations, cpu_seconds=measured.seconds, converged=measured.value.converged))
             curves[f"AS p={p}, ell={ell}"] = measured.value.residuals
     table(output/"exercise_8.csv", rows)
-    histories(output/"exercise_8.png", curves)
+    histories(output/"exercise_8.pdf", curves)
     return rows

@@ -12,6 +12,6 @@ def run(systems, ssor_results, output, max_iterations):
             result = measured.value
             curves[name] = result.residuals
             rows.append(dict(N=system.N, n=system.n, method=name, iterations=result.iterations, cpu_seconds=measured.seconds, converged=result.converged))
-        histories(output/f"exercise_6_N{system.N}.png", curves)
+        histories(output/f"exercise_6_N{system.N}.pdf", curves)
     table(output/"exercise_6.csv", rows)
     return rows

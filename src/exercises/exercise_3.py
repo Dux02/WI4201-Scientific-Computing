@@ -8,5 +8,5 @@ def run(systems, output, max_iterations):
     for system in systems:
         preconditioner = SSOR(system.A)
         results[system.N] = timed(ssor, system.A, system.rhs, preconditioner, max_iterations=max_iterations)
-    histories(output/"exercise_3.png", {f"N={N}": result.value.residuals for N, result in results.items()})
+    histories(output/"exercise_3.pdf", {f"N={N}": result.value.residuals for N, result in results.items()})
     return results

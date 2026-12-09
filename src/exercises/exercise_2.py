@@ -20,6 +20,6 @@ def run(levels, output):
     ax.set(xlabel="h", ylabel="Maximum nodal error")
     ax.legend()
     fig.tight_layout()
-    fig.savefig(output/"exercise_2.png", dpi=160)
+    fig.savefig(output/"exercise_2.pdf", dpi=160)
     plt.close(fig)
     return rows

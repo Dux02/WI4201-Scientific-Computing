@@ -2,6 +2,12 @@
 
 Group 38. Python implementation of numerical exercises 1-8.
 
+## Analysis and validation
+
+- [Marp presentation and presenting instructions](docs/presentation/README.md)
+- [Question 5: estimates versus measured results](docs/question_5_comparison.md)
+- [Final project check and report corrections](docs/final_project_check.md)
+
 ## Setup and running
 
 Use Python 3.10 or later. In PowerShell, from this folder:
@@ -17,14 +23,14 @@ If PowerShell blocks the script, run `powershell -ExecutionPolicy Bypass -File .
 to allow it for that process. Activation is not required.
 
 On Linux/macOS, run `bash setup.sh`, then `.venv/bin/python -m src.main`.
-All commands run without interactive input. Tables (CSV) and plots (PNG) go to
+All commands run without interactive input. Tables (CSV) and plots (PDF) go to
 `results/`. Override with `--output PATH`.
 
 A small check:
 
 ```powershell
-python -m src.main --levels 2 3 --schwarz-level 3 --strips 2 4 --overlaps 0 1 2 4
-python -m unittest discover -s tests
+.\.venv\Scripts\python.exe -m src.main --levels 2 3 --schwarz-level 3 --strips 2 4 --overlaps 0 1 2 4
+.\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
 Default refinement levels are q=3,4,5 (N=8,16,32); the Schwarz study fixes

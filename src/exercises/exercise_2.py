@@ -1,9 +1,8 @@
 """Exercise 2: direct solutions and measured discretisation order."""
 import numpy as np
-import matplotlib.pyplot as plt
 from scipy.sparse.linalg import spsolve
 from ..utils.problem import assemble
-from ..utils.output import table
+from ..utils.output import table, plt
 
 def run(levels, output):
     rows = []

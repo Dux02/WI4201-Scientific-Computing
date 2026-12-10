@@ -1,0 +1,382 @@
+\documentclass[a4paper]{article}
+
+%%%%%%%% CREATE DOCUMENT STRUCTURE %%%%%%%%
+%% Language and font encodings
+\usepackage[english]{babel}
+\usepackage[utf8x]{inputenc}
+\usepackage[T1]{fontenc}
+%\usepackage{subfig}
+
+%% Sets page size and margins
+\usepackage[a4paper,top=3cm,bottom=2cm,left=2cm,right=2cm,marginparwidth=1.75cm]{geometry}
+
+%% Useful packages
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{algorithmicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{sectsty}
+\usepackage{apacite}
+\usepackage{float}
+\usepackage{titling} 
+\usepackage{blindtext}
+\usepackage[square,sort,comma,numbers]{natbib}
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage{xcolor}
+\definecolor{darkgreen}{rgb}{0.0, 0.4, 0.0}
+
+%%%%%%%% DOCUMENT %%%%%%%%
+\begin{document}
+
+%%%% Title Page
+\begin{titlepage}
+
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}} 							% horizontal line and its thickness
+\center 
+ 
+% University
+\textsc{\LARGE Delft University of Technology}\\[1cm]
+
+% Document info
+\textsc{\Large Scientific Computing}\\[0.2cm]
+\textsc{\large 
+WI4201}\\[1cm] 										% Course Code
+\HRule \\[0.8cm]
+{ \huge \bfseries Lab Assignment Group 38}\\[0.7cm]								% Assignment
+\HRule \\[2cm]
+\large
+\emph{Authors:}\\
+Duke Bouwer, 5443814\\												% Author info
+Dhania Hotwani, 5247233\\
+Daniel Moens, 5614406\\ [1.5cm]
+{\large \today}\\[5cm]
+\vfill 
+\end{titlepage}
+
+%%\begin{abstract}
+%%Your abstract.
+%%\end{abstract}
+
+%%%% SECTIONS
+%% Section 1
+\section*{Pen and paper questions}
+\section*{Question 1}
+Consider the Poisson problem on the unit square $\Omega = (0, 1)^2$, with unknown solution $u(\mathbf{x})$, source function $f(\mathbf{x})$, and nonhomogeneous Dirichlet data $b(\mathbf{x})$. Here $\mathbf{x} = (x, y)$ is the spatial coordinate, $\partial\Omega$ is the boundary, and $\Delta$ is the Laplace operator ($\operatorname{grad}$ and $\operatorname{div}$ denote gradient and divergence):
+\begin{equation}
+\begin{aligned}
+    -\Delta u = -\operatorname{div}\operatorname{grad} u &= f \quad \text{in } \Omega, \\
+    u &= b \quad \text{on } \partial\Omega. \label{eq:bc}
+\end{aligned}
+\end{equation}
+\textbf{Exact solution.} Determine the source function $f(\mathbf{x})$ and boundary data $b(\mathbf{x})$ such that
+\begin{equation}
+    u_{\text{ex}}(\mathbf{x}) = \sin(xy) \label{eq:exact}
+\end{equation}
+is the exact solution.
+
+\textbf{Answer.}
+\begin{equation}
+\begin{aligned}
+    -\Delta u &= -\left[\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2}\right] = f\\
+    b(x,y) &= \sin(xy)\\
+    \frac{\partial u}{\partial x}&= y\cos(xy), \frac{\partial u}{\partial y} = x\cos(xy) \\
+    \frac{\partial^2 u}{\partial x^2} &= -y^2 \sin(xy),  \frac{\partial^2 u}{\partial y^2} = -x^2 \sin(xy)  \\
+    &\text{so $-\Delta u = (x^2+y^2) \sin(xy) = f(x,y)$}
+\end{aligned}
+\end{equation}
+Now we determine the values of $b$ by filling in the boundaries of this problem since $b(x,y)=u(x,y)$ on $\partial \Omega$. This looks as follows: 
+\begin{equation}
+\begin{aligned}
+    b(x,0) &= \sin(x \cdot 0) = \sin(0) = 0 \\ 
+    b(x,1) &= \sin(x \cdot 1) = \sin(x)\\
+    b(0,y) &= \sin(0 \cdot y) = \sin(0) =0 \\
+    b(1,y) &= \sin(1 \cdot y) = \sin(y)    
+\end{aligned}
+\end{equation}
+
+\newpage
+\section*{Question 2}
+Give the size, sparsity structure, and upper and lower bandwidths of $\mathbf{A}^h$. Clearly state the ordering of the grid unknowns. \\
+\textbf{Answer.}
+First, we obtain the matrix $\mathbf{A}^h$ through discretization. Each coordinate direction is divided into $N$ equal subintervals, with mesh $h=\frac{1}{N}$ and uniform grid $G_h$ consisting of $(N+1)^2$ nodes for the two-dimensional problem as shown in Formula (\ref{eq:Gh}):
+\begin{equation}
+    G_h = \{(x_i,y_j) \mid x_i = (i-1)h, y_j = (j-1)h; h=\frac{1}{N}, 1\leq i, j \leq N+1, N \in \mathbb{N}\}.
+\label{eq:Gh}
+\end{equation}
+On $G_h$ we introduce grid vectors approximating the source function $f(x,y)$, boundary data $b(x,y)$ and $c(x,y)$, and unknown $u(x,y)$ in the grid nodes with increasing accuracy as $h \rightarrow 0$, i.e., Formula (\ref{eq:f}) and similarly for $b_{i,j}^{h}, u_{i,j}^{h}$:
+\begin{equation}
+    f_{i,j}^{h} \approx f(x_i,y_j) \text{ for } (x_i,y_j) \in G_h.
+\label{eq:f}
+\end{equation}
+We enforce the PDE to hold in each interior grid node and approximate second derivatives using central finite difference approximations as seen in Formula (\ref{eq:2d}) for $2 \leq i,j \leq N$:
+\begin{equation}
+    \begin{aligned}
+        \frac{\partial^2u}{\partial x^2}(x_i,y_j) &= \frac{u_{i-1,j}^{h}-2u_{i,j}^{h}+u_{i+1,j}^{h}}{h^2}+\mathcal{O}(h^2) ,\\
+        \frac{\partial^2u}{\partial y^2}(x_i,y_j) &= \frac{u_{i,j-1}^{h}-2u_{i,j}^{h}+u_{i,j+1}^{h}}{h^2}+\mathcal{O}(h^2) .
+    \end{aligned}
+    \label{eq:2d}
+\end{equation}
+So the approximation to the PDE discretized on internal points of $G_h$ can be written as shown in Formula (\ref{eq:final_discretize}):
+\begin{equation}
+    \frac{-u_{i,j-1}^{h}-u_{i-1,j}^{h}+4u_{i,j}^{h}-u_{i+1,j}^{h}-u_{i,j+1}^{h}}{h^2}=f_{i,j}^{h} \text{ for } 2\leq i,j\leq N.
+\label{eq:final_discretize}
+\end{equation}
+This is given by the following $5$-point stencil notation shown in Formula (\ref{eq:5pointstencil}). Here, the middle row (column) represents the coupling of the unknown with its left and right (top and bottom) neighbours:
+\begin{equation}
+    \frac{1}{h^2} 
+    \begin{bmatrix}
+        0 & -1 & 0 \\
+        -1 & 4 & -1 \\
+        0 & -1 & 0
+    \end{bmatrix}.
+\label{eq:5pointstencil}
+\end{equation}
+Now we must enforce that the discrete problem satisfies the Dirichlet boundary conditions $u_{i,j}^h = b_{i,j}^h$. We do this by imposing for each node on the Dirichlet boundary the identity stencil shown in Formula (\ref{eq:Ds}) (without the $\frac{1}{h^2}$ scaling, matching the implementation) and replacing $f_{i,j}^{h}$ on the boundary by $b_{i,j}^{h}$:
+\begin{equation}
+    \begin{bmatrix}
+        0 & 0 & 0 \\
+        0 & 1 & 0 \\
+        0 & 0 & 0
+    \end{bmatrix}.
+\label{eq:Ds}
+\end{equation}
+As mentioned before, this results in $(N+1)^2$ linear equations for the $(N+1)^2$ unknowns, so the size of the matrix $\mathbf{A}^h$ is denoted by $(N+1)^2 \times (N+1)^2$. Furthermore, this matrix is block-tridiagonal. To preserve symmetry of the system matrix, shown in Formula (\ref{eq:5pointstencil}), it is required to bring the weight $-\frac{1}{h^2}$ of a connection of an interior point $(i, j)$ to a point on the boundary to the right-hand side vector. For an internal point $(2, j)$ connected to the left boundary $x = 0$, the stencil in Formula (\ref{eq:5pointstencil}) is replaced by
+\begin{equation}
+\frac{1}{h^2} 
+    \begin{bmatrix}
+        0 & -1 & 0 \\
+        0 & 4 & -1 \\
+        0 & -1 & 0
+    \end{bmatrix}
+\label{eq:case1}
+\end{equation}
+and the respective right-hand side, $f_{2,j}^{h}$, is overwritten by $f_{2,j}^{h}+\frac{1}{h^2}b_{1,j}^{h}$. For the internal point $(i,j)=(2,2)$ with both left and bottom neighbours on the boundary, the stencil in Formula (\ref{eq:5pointstencil}) is replaced by 
+\begin{equation}
+\frac{1}{h^2} 
+    \begin{bmatrix}
+        0 & -1 & 0 \\
+        0 & 4 & -1 \\
+        0 & 0 & 0
+    \end{bmatrix}.
+\label{eq:case2}
+\end{equation}
+The right-hand side $f_{2,2}^{h}$ is overwritten by $f_{2,2}^{h}+\frac{1}{h^2}b_{1,2}^{h}+\frac{1}{h^2}b_{2,1}^{h}$. (Note that the matrix $\mathbf{A}^h$ is symmetric and positive definite, which we will further delve into in the following question.)
+
+Now we discuss the sparsity structure of the $\mathbf{A}^h$ matrix. 
+The sparsity structure of the matrix $\mathbf{A}^h$ is directly determined by how many non-zero entries each row contains. For the stencil for boundary points we use Formula (\ref{eq:Ds}) and the amount of non-zero elements is $1$. For standard $5$-point stencils the amount of non-zero elements is $5$. For points near a boundary point the stencil given in Formula (\ref{eq:case1}) contains $4$ non-zero elements. Lastly, for the points which contain left and bottom boundary neighbours, the stencil given in Formula (\ref{eq:case2}) gives $3$ non-zero elements. 
+Every matrix mentioned earlier directly denotes the elements used in each row of $\mathbf{A}^h$. Since the maximum number of non-zero elements per row is $5$, which is much smaller than $(N+1)^2$ entries in a row, the matrix $\mathbf{A}^h$ is very sparse. \\
+
+Now we specify the ordering of the grid unknowns and compute the upper and lower bandwidths of the matrix $\mathbf{A}^h$. To assemble the two-dimensional grid unknowns $u_{i,j}^h$ ($1 \leq i, j \leq N+1$) into a single column vector $\mathbf{u}^h \in \mathbb{R}^{(N+1)^2}$, we apply standard lexicographical ordering (row-by-row from left to right, and bottom to top):
+\begin{equation}
+\mathbf{u}^h = \left[ u_{1,1}^h, u_{2,1}^h, \dots, u_{N+1,1}^h, \; u_{1,2}^h, \dots, u_{N+1,2}^h, \; \dots, \; u_{1,N+1}^h, \dots, u_{N+1,N+1}^h \right]^T.
+\end{equation}
+Under this ordering, each two-dimensional grid node $(i,j)$ is mapped to a one-dimensional matrix index $k(i,j)$ given by
+\begin{equation}
+k(i,j) = (j - 1)(N + 1) + i, \qquad 1 \leq i, j \leq N + 1.
+\end{equation}
+For a matrix $\mathbf{A}^h$ with entries $a_{r,c}$, the lower bandwidth $p$ and upper bandwidth $q$ are defined as the maximum distances of non-zero entries below and above the main diagonal, respectively:
+\begin{equation}
+p = \max \{ r - c \mid a_{r,c} \neq 0 \}, \qquad q = \max \{ c - r \mid a_{r,c} \neq 0 \}.
+\end{equation}
+Considering a general interior node $(i,j)$ at matrix row $r = k(i,j)$, the standard $5$-point stencil in Formula (\ref{eq:5pointstencil}) couples $u_{i,j}^h$ to itself and its four orthogonal neighbors at the following column indices $c$:
+\begin{itemize}
+    \item Center node $(i,j)$: $c = k(i,j) = r$, giving $|r - c| = 0$.
+    \item Left and right neighbors $(i \mp 1, j)$: $c = k(i \mp 1, j) = r \mp 1$, giving $|r - c| = 1$.
+    \item Bottom and top neighbors $(i, j \mp 1)$: $c = k(i, j \mp 1) = r \mp (N + 1)$, giving $|r - c| = N + 1$.
+\end{itemize}
+For boundary nodes using Formula (\ref{eq:Ds}) and near-boundary interior nodes using either Formula (\ref{eq:case1}) or (\ref{eq:case2}), certain neighbor couplings are set to zero, which only removes non-zero entries and never increases the index distance beyond $N + 1$. Assuming $N \geq 3$ so that interior vertical couplings exist, the maximum distances below and above the main diagonal are both equal to $N + 1$. Thus, the lower and upper bandwidths of $\mathbf{A}^h$ are
+\begin{equation}
+p = q = N + 1.
+\end{equation}
+\newpage
+\section*{Question 3}
+Describe SSOR as a stationary iterative method. Use the lecture convention $A^h = D - E - F$, where $D$ contains the diagonal entries, and $-E$ and $-F$ are the strictly lower and upper triangular parts, respectively. Denote the relaxation parameter by $\omega$. Give one complete SSOR iteration and explain why the method can be applied to this linear system.\\
+\textbf{Answer.}
+Recall that the system matrix $\mathbf{A}^h$ is symmetric positive definite (SPD) independently of the relaxation parameter $\omega$. Because $\mathbf{A}^h$ is SPD, the SSOR method is guaranteed to converge for any $0 < \omega < 2$. Additionally, the diagonal entries of $\mathbf{A}^h$ are strictly positive, ensuring that $D$ is invertible and we never divide by zero.
+
+Recall that SSOR looks as shown in Algorithm~\ref{alg:ssor}:
+\begin{algorithm}
+\caption{Single Step of an $\text{SSOR}(\omega)$ Iteration}
+\label{alg:ssor}
+\begin{algorithmic}[1]
+    \Statex{\textbf{Forward sweep}}
+    \For{$i = 1 \to n$}
+        \State $\sigma \gets u(i)$ \Comment{$\sigma$ is an auxiliary variable}
+        \State $u(i) \gets \bigl[f(i) - A(i, 1 : i - 1) \cdot u(1 : i - 1) - A(i, i + 1 : n) \cdot u(i + 1 : n)\bigr] / A(i, i)$
+        \State $u(i) \gets (1 - \omega)\sigma + \omega u(i)$
+    \EndFor
+    
+    \Statex{\textbf{Backward sweep}}
+    \For{$i = n \to 1$}
+        \State $\sigma \gets u(i)$ \Comment{$\sigma$ is an auxiliary variable}
+        \State $u(i) \gets \bigl[f(i) - A(i, 1 : i - 1) \cdot u(1 : i - 1) - A(i, i + 1 : n) \cdot u(i + 1 : n)\bigr] / A(i, i)$
+        \State $u(i) \gets (1 - \omega)\sigma + \omega u(i)$
+    \EndFor
+\end{algorithmic}
+\end{algorithm}
+Here, we consider $A_{ii}$ to be the diagonal entries $D_{ii}$, $-A(i, 1:i-1)$ to be the entries of the strictly lower triangular matrix $E$, and $-A(i, i+1:n)$ to be the entries of the strictly upper triangular matrix $F$ (such that $A^h = D - E - F$).
+
+Let us zoom into the first for-loop of the algorithm. This can be rewritten as shown in Equation~(\ref{eq:forward_sweep}):
+\begin{equation}
+\begin{aligned}
+u_i^{(k+\frac{1}{2})} &= (1-\omega)u_i^{(k)}+\omega \frac{f_i+(Eu^{(k+\frac{1}{2})})_{i}+(Fu^{(k)})_{i}}{D_{ii}} \\
+Du^{(k+\frac{1}{2})} &= (1-\omega)Du^{(k)}+\omega f_h+\omega Eu^{(k+\frac{1}{2})}+\omega Fu^{(k)}\\
+(D-\omega E)u^{(k+\frac{1}{2})} &= (1-\omega)Du^{(k)}+\omega f_h+\omega Fu^{(k)}
+\end{aligned}
+\label{eq:forward_sweep}
+\end{equation}
+Now we work out the second for-loop of the SSOR method as shown in Equation~(\ref{eq:backward_sweep}):
+\begin{equation}
+\begin{aligned}
+(D-\omega F)u^{(k+1)} &= (1-\omega)Du^{(k+\frac{1}{2})}+\omega f_h+\omega Eu^{(k+\frac{1}{2})} \\ 
+&= [(1-\omega)D+\omega E]u^{(k+\frac{1}{2})} + \omega f_h \\ 
+u^{(k+1)} &= (D-\omega F)^{-1}[[(1-\omega)D+\omega E]u^{(k+\frac{1}{2})}+\omega f_h]
+\end{aligned}
+\label{eq:backward_sweep}
+\end{equation}
+Now we aim to write it in the form $u^{(k+1)} = G_\omega u^{(k)} + c_\omega$, as this proves that the method is a stationary iterative method:
+\begin{equation}
+\begin{aligned}
+u^{(k+1)} &= (D - \omega F)^{-1}\Bigl[\bigl((1 - \omega)D + \omega E\bigr)(D - \omega E)^{-1}\bigl[(1 - \omega)Du^{(k)} + \omega f_h + \omega F u^{(k)}\bigr] + \omega f_h\Bigr] \\
+&= (D - \omega F)^{-1}\bigl((1 - \omega)D + \omega E\bigr)(D - \omega E)^{-1}\bigl[(1 - \omega)D + \omega F\bigr]u^{(k)} \\
+&\quad + (D - \omega F)^{-1}\Bigl[\bigl((1 - \omega)D + \omega E\bigr)(D - \omega E)^{-1} + I\Bigr]\omega f_h
+\end{aligned}
+\label{eq:stationary_form}
+\end{equation}
+So $G_{\omega} = (D - \omega F)^{-1}\bigl((1 - \omega)D + \omega E\bigr)(D - \omega E)^{-1}\bigl[(1 - \omega)D + \omega F\bigr]$.
+Now we simplify the $c_\omega$ term, as shown in Equation~(\ref{eq:c_w}):
+\begin{equation}
+\begin{aligned}
+c_\omega &= (D-\omega F)^{-1}\Bigl[\bigl((1-\omega)D+\omega E\bigr)(D-\omega E)^{-1} + I\Bigr]\omega f_h \\
+&= (D-\omega F)^{-1}\bigl((1-\omega)D+\omega E+(D-\omega E)\bigr)(D-\omega E)^{-1}\omega f_h \\
+&= (D-\omega F)^{-1}\bigl((1-\omega)D+D\bigr)(D-\omega E)^{-1}\omega f_h \\
+&= (D-\omega F)^{-1}(2-\omega)D(D-\omega E)^{-1}\omega f_h \\
+&= \omega(2-\omega)(D-\omega F)^{-1}D(D-\omega E)^{-1}f_h
+\end{aligned}
+\label{eq:c_w}
+\end{equation}
+
+Since both the iteration matrix $G_\omega$ and vector $c_\omega$ depend only on fixed system components $(D,E,F,f_h)$ and constant parameters, they do not depend on the iteration index $k$. Thus, the update rule remains identical at every step, making SSOR a stationary iterative method.
+\newpage
+\section*{Question 4}
+\textbf{Computational cost.} Derive the computational cost of one complete SSOR iteration in terms of $n$, using the sparsity structure of $A^h$. If $K$ iterations are needed to satisfy Equation~\eqref{eq:stopping_criteria}, estimate the total computational cost until convergence. Express your estimates in $\mathcal{O}$-notation; exact operation counts are not required.
+
+\textbf{Cost of one complete SSOR iteration.}
+A single SSOR iteration consists of a forward sweep ($i = 1 \to n$) followed by a backward sweep ($i = n \to 1$). In each step $i$, updating $u(i)$ requires computing the inner products $A^h(i, 1:i-1) \cdot u(1:i-1)$ and $A^h(i, i+1:n) \cdot u(i+1:n)$, followed by a constant number of scalar additions, multiplications, and one division. 
+
+Because $A^h$ is a sparse discretization matrix, each row contains at most a constant number of non-zero entries (independent of $n$, e.g., at most $3$ in 1D or $5$ in 2D). Therefore, evaluating a single row update requires only $\mathcal{O}(1)$ floating-point operations. Looping over all $n$ unknowns in the forward sweep takes $n \cdot \mathcal{O}(1) = \mathcal{O}(n)$ operations, and the backward sweep likewise takes $\mathcal{O}(n)$ operations. Thus, one complete SSOR iteration has a computational cost of:
+\[
+\mathcal{O}(n) + \mathcal{O}(n) = \mathcal{O}(n).
+\]
+
+\textbf{Total computational cost until convergence.}
+Evaluating the stopping criterion in Equation~\eqref{eq:stopping_criteria} at each iteration requires computing the residual $r^{(k)} = f_h - A^h u^{(k)}$ and its norm. Due to the sparsity of $A^h$, this matrix-vector product and vector norm also require $\mathcal{O}(n)$ operations per iteration (plus an initial $\mathcal{O}(n)$ cost to compute $\|r^{(0)}\|_2$). 
+
+If $K$ iterations are needed to satisfy Equation~\eqref{eq:stopping_criteria}, the total computational cost until convergence is:
+\[
+\mathcal{O}(n) + K \cdot \bigl(\mathcal{O}(n) + \mathcal{O}(n)\bigr) = \mathcal{O}(Kn).
+\]
+
+
+
+\newpage
+\section*{Question 5}
+\subsection*{(a)}
+Give the CG algorithm and state its requirements on $\mathbf{A}^h$.\\
+\textbf{Answer.}
+Start with $\mathbf{u}^{h,0}=\mathbf{0}$ and $\mathbf{r}^0=\mathbf{f}^h$. Then, for iteration number $k=1,2,...$, we take $\mathbf{p}^1 = \mathbf{r}^0$ if $k=1$, and for any other $k$, calculate 
+\begin{equation}
+    \beta_k = \frac{(\mathbf{r}^{k-1})^T \mathbf{r}^{k-1}}{(\mathbf{r}^{k-2})^T \mathbf{r}^{k-2}}, \; \; \; \; \mathbf{p}^k = \mathbf{r}^{k-1} + \beta_k\mathbf{p}^{k-1}.
+    \label{eq:CG beta}
+\end{equation}
+These variables are the conjugate direction coefficient and the search directions, respectively.
+Then, calculate the following parameter:
+\begin{equation}
+    \alpha_k = \frac{(\mathbf{r}^{k-1})^T \mathbf{r}^{k-1}}{(\mathbf{p}^k)^T \mathbf{A}^h \mathbf{p}^k},
+    \label{eq:CG alpha}
+\end{equation}
+to update the iterate and residual as follows:
+\begin{align}
+    \mathbf{u}^{h,k} = \mathbf{u}^{h,k-1} + \alpha_k \mathbf{p}^k, \\
+    \mathbf{r}^k = \mathbf{r}^{k-1} - \alpha_k \mathbf{A}^h \mathbf{p}^k.
+    \label{eq:CG update}
+\end{align}
+Stop with the algorithm when the following stopping criterion is reached:
+\begin{equation}
+    \frac{||\mathbf{r}^k||_2}{||\mathbf{f}^h||_2} \leq 10^{-10}.
+\label{eq:stopping_criteria}
+\end{equation}
+
+The requirement for $\mathbf{A}^h$ that are needed to run this algorithm is that the matrix must be symmetric positive definite, which means that $(\mathbf{A}^h)^T = \mathbf{A}^h$ and $\mathbf{v}^T\mathbf{A}^h \mathbf{v} >0, \: \forall \mathbf{v} \in \mathbb{R} \setminus \{ \mathbf{0}\}$.
+
+\subsection*{(b)}
+Explain how SSOR can be used as a preconditioner for CG, and give the SSOR preconditioner in factored form. \\
+\textbf{Answer.} When splitting the matrix $\mathbf{A}^h = \mathbf{D} - \mathbf{E} - \mathbf{F}$, with $\mathbf{E}^T = \mathbf{F}$, the factored form of the SSOR preconditioner is given as follows:
+\begin{equation}
+    M_{\text{SSOR}(\omega)} = \frac{1}{\omega (2-\omega)} (\mathbf{D} - \omega \mathbf{F}) \mathbf{D}^{-1} (\mathbf{D}-\omega \mathbf{E}).
+    \label{eq:M SSOR}
+\end{equation}
+In the Preconditioned Conjugate Gradient (PCG) method, the residual is preconditioned at each iteration by computing $\mathbf{z}^{k-1} = M^{-1}\mathbf{r}^{k-1}$. Consequently, for the SSOR PCG method, we get:
+\begin{equation}
+    \mathbf{z}^{k-1} = M_{\text{SSOR}(\omega)}^{-1}\mathbf{r}^{k-1}.
+    \label{eq:z SSOR}
+\end{equation}
+This produces the preconditioned residual $\mathbf{z}^{k-1}$, which is then used to construct the search directions.
+
+\subsection*{(c)}
+Compare the work in one SSOR iteration with that in one SSOR-preconditioned CG iteration. \\
+\textbf{Answer.}
+As explained in Section 5.3.3 in the lecture notes, we update $u_i$ as follows in a single step of an SSOR($\omega$) iteration:
+\begin{equation}
+    \frac{f_i^h-\sum_{j<i} a^h_{ij}u_j-\sum_{j>i}a^h_{ij}u_j}{a^h_{ii}}.
+    \label{eq:SSOR update}
+\end{equation}
+Since we are using a five-point finite-difference discretization, we know that $\mathbf{A}_h$ has at most five entries in every row. Therefore, there are at most 5 nonzero entries in row $i$ in Formula (\ref{eq:SSOR update}), which means that $u$ is calculated in order $\mathcal{O}(n)$. Since the backwards calculation of an SSOR iteration has the same number of calculations, one SSOR iteration has operations in order $\mathcal{O}(n)$.\\
+Now, for the SSOR-preconditioned CG iteration, we have a number of different calculations in a single iteration; see Formulas (\ref{eq:CG beta}) - (\ref{eq:CG update}), (\ref{eq:M SSOR}), and (\ref{eq:z SSOR}). The calculations in Formulas (\ref{eq:CG beta}) - (\ref{eq:CG update}) are all calculations of vectors consisting of $n$ entries. Combined with the fact that $\mathbf{A}^h$ is sparse, we conclude that these calculations are all in order $\mathcal{O}(n)$. Moreover, the calculations in Formula (\ref{eq:z SSOR}), using Formula (\ref{eq:M SSOR}), consist of two triangular solves and a diagonal multiplication, according to the variables defined in splitting the matrix. All these multiplications are individually of order $\mathcal{O}(n)$, which means that added together, the preconditioning step is also of order $\mathcal{O}(n)$. Since all calculations in the SSOR-preconditioned CG iteration are of order $\mathcal{O}(n)$, we conclude that the entire iteration is also of order $\mathcal{O}(n)$. 
+
+\newpage
+\section*{Question 6}
+\subsection*{(a)}
+Explain the roles of the restriction operator $\mathbf{R}_i$ and prolongation operator $\mathbf{R}^T_i$ in the one-level additive Schwarz preconditioner. \\
+\textbf{Answer.} For $i = 1,...,p$, let $\mathbf{R}_i$ restrict the global vectors of unknowns to those associated with $\Omega_i$. Then, the one-level additive Schwarz inverse preconditioning matrix $\mathbf{M}^{-1}_{\text{AS}}$ is defined as follows:
+\begin{align}
+    &\mathbf{A}_i = \mathbf{R}_i \mathbf{A}^h \mathbf{R}_i^T, \label{eq:A AS}\\
+    &\mathbf{M}_{\text{AS}}^{-1} = \sum_{i=1}^p \mathbf{R}_i^T \mathbf{A}_i^{-1} \mathbf{R}_i. \label{eq:M AS}
+\end{align} 
+The role of the restriction operator $\mathbf{R}_i$ is to transform a global vector or matrix, that describes the entire domain $\Omega = (0,1)^2$, into a local vector or matrix over a subdomain $\Omega_i$, by selecting the components associated with that subdomain. On the other hand, the prolongation operator $\mathbf{R}_i^T$ does the opposite, it transforms the subdomain information of a vector or matrix into the information describing the entire domain, by placing its components at the corresponding global indices and setting all other components to zero.
+
+
+\subsection*{(b)}
+Explain why $\mathbf{A}_i = \mathbf{R}_i \mathbf{A}^h \mathbf{R}_i^T$ represents the discrete operator restricted to $\Omega_i$. \\
+\textbf{Answer.}
+The original matrix $\mathbf{A}^h$ describes the entire domain $\Omega = (0,1)^2$. Therefore, by the explanation given in Question 6(a), with the calculation in Formula (\ref{eq:A AS}), $\mathbf{A}^h$ is transformed into a new matrix $\mathbf{A}_i$ that describes the individual subdomains $\Omega_i$. In the calculation, the restriction operator transforms the rows of $\mathbf{A}^h$ and the prolongation operator transforms the columns. Consequently, $\mathbf{A}_i$ contains the information describing the interaction between grid unknowns in $\Omega_i$, and therefore represents the discrete operator restricted to this subdomain. 
+
+
+\subsection*{(c)}
+Explain qualitatively how increasing the overlap affects the local problem sizes and the expected quality of the preconditioner. \\
+\textbf{Answer.}
+The overlapping width is calculated with the following formula, given that there is no boundary clipping:
+\begin{equation}
+    2\delta = 2\ell h.
+\end{equation}
+Here, $\ell$ is the number of grid columns and $h=1/N$ is the mesh width. If the overlapping width increases, we notice that there are more grid points within each subdomain $\Omega_i$. This means that each $\mathbf{A}_i$ will be of a higher dimension and therefore more expensive to solve. On the other hand, having more grid overlap between different subdomains will provide us with more cross-information between these subdomains. Therefore, it is possible that the preconditioner quality will also increase with increased $2\delta$, potentially reducing the required number of iterations. In conclusion, in determining the optimal overlapping width, there exists a trade-off between computational cost and preconditioner quality. 
+
+
+\subsection*{(d)}
+Explain why the local Schwarz solves can be performed independently. Compare this with SSOR preconditioning, which requires a forward and a backward triangular solve. What does this imply for the potential parallelism of the two preconditioners? \\
+\textbf{Answer.}
+By $\mathbf{A}_i = \mathbf{R}_i \mathbf{A}^h \mathbf{R}_i^T$, we know that the calculation of the matrix $\mathbf{A}_i$ is only dependent on its restriction operator $\mathbf{R}_i$ and $\mathbf{A}^h$. Therefore, this calculation is independent, you do not need $\mathbf{A}_1$ to calculate $\mathbf{A}_2$. Then, the calculation of the inverse preconditioning matrix $\mathbf{M}^{-1}_{\text{AS}}$ is the sum of independently calculable terms $\mathbf{R}_i^T \mathbf{A}_i^{-1} \mathbf{R}_i$. Therefore, when multiplying this with the residual as done in the preconditioning, the entirety of the Schwarz solves can be performed independently. \\
+In our two-dimensional case, SSOR preconditioning requires a forward and a backward triangular solve, which means that each variable $u_{i}$ depends on either $u_{i-1}$ or $u_{i+1}$ for the forward and backward solve, respectively. Consequently, SSOR preconditioning cannot be solved independently. \\
+This means that the additive Schwarz preconditioning is more suitable for parallelism than SSOR preconditioning, since the calculations in the AS algorithm are independent. As a consequence, multiple processors can run different calculations simultaneously and combine the results later. However, with SSOR preconditioning, parallelism is less suitable than with Schwarz preconditioning, since the calculations depend on one another. 
+
+
+
+
+\end{document}

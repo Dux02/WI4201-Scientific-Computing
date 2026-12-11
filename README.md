@@ -6,7 +6,7 @@ Group 38. Python implementation of numerical exercises 1-8.
 
 - [Marp presentation and presenting instructions](docs/presentation/README.md)
 - [Question 5: estimates versus measured results](docs/question_5_comparison.md)
-- [Final project check and report corrections](docs/final_project_check.md)
+- [Final project check](docs/final_project_check.md)
 
 ## Setup and running
 

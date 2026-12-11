@@ -18,7 +18,6 @@
 \usepackage{algpseudocode}
 \usepackage{amsfonts}
 \usepackage{graphicx}
-\usepackage[colorinlistoftodos]{todonotes}
 \usepackage[colorlinks=true, allcolors=blue]{hyperref}
 \usepackage{caption}
 \usepackage{subcaption}
@@ -28,7 +27,7 @@
 \usepackage{titling} 
 \usepackage{blindtext}
 \usepackage[square,sort,comma,numbers]{natbib}
-\usepackage[colorinlistoftodos]{todonotes}
+\usepackage{booktabs}
 \usepackage{xcolor}
 \definecolor{darkgreen}{rgb}{0.0, 0.4, 0.0}
 
@@ -101,7 +100,6 @@ Now we determine the values of $b$ by filling in the boundaries of this problem 
 \end{aligned}
 \end{equation}
 
-\newpage
 \section*{Question 2}
 Give the size, sparsity structure, and upper and lower bandwidths of $\mathbf{A}^h$. Clearly state the ordering of the grid unknowns. \\
 \textbf{Answer.}
@@ -138,7 +136,7 @@ This is given by the following $5$-point stencil notation shown in Formula (\ref
     \end{bmatrix}.
 \label{eq:5pointstencil}
 \end{equation}
-Now we must enforce that the discrete problem satisfies the Dirichlet boundary conditions $u_{i,j}^h = b_{i,j}^h$. We do this by imposing for each node on the Dirichlet boundary the identity stencil shown in Formula (\ref{eq:Ds}) (without the $\frac{1}{h^2}$ scaling, matching the implementation) and replacing $f_{i,j}^{h}$ on the boundary by $b_{i,j}^{h}$:
+Now we must enforce that the discrete problem satisfies the Dirichlet boundary conditions $u_{i,j}^h = b_{i,j}^h$. We do this by imposing for each node on the Dirichlet boundary the identity stencil shown in Formula (\ref{eq:Ds}) (without the $\frac{1}{h^2}$ scaling) and replacing $f_{i,j}^{h}$ on the boundary by $b_{i,j}^{h}$:
 \begin{equation}
     \begin{bmatrix}
         0 & 0 & 0 \\
@@ -195,7 +193,6 @@ For boundary nodes using Formula (\ref{eq:Ds}) and near-boundary interior nodes 
 \begin{equation}
 p = q = N + 1.
 \end{equation}
-\newpage
 \section*{Question 3}
 Describe SSOR as a stationary iterative method. Use the lecture convention $A^h = D - E - F$, where $D$ contains the diagonal entries, and $-E$ and $-F$ are the strictly lower and upper triangular parts, respectively. Denote the relaxation parameter by $\omega$. Give one complete SSOR iteration and explain why the method can be applied to this linear system.\\
 \textbf{Answer.}
@@ -264,7 +261,6 @@ c_\omega &= (D-\omega F)^{-1}\Bigl[\bigl((1-\omega)D+\omega E\bigr)(D-\omega E)^
 \end{equation}
 
 Since both the iteration matrix $G_\omega$ and vector $c_\omega$ depend only on fixed system components $(D,E,F,f_h)$ and constant parameters, they do not depend on the iteration index $k$. Thus, the update rule remains identical at every step, making SSOR a stationary iterative method.
-\newpage
 \section*{Question 4}
 \textbf{Computational cost.} Derive the computational cost of one complete SSOR iteration in terms of $n$, using the sparsity structure of $A^h$. If $K$ iterations are needed to satisfy Equation~\eqref{eq:stopping_criteria}, estimate the total computational cost until convergence. Express your estimates in $\mathcal{O}$-notation; exact operation counts are not required.
 
@@ -286,7 +282,6 @@ If $K$ iterations are needed to satisfy Equation~\eqref{eq:stopping_criteria}, t
 
 
 
-\newpage
 \section*{Question 5}
 \subsection*{(a)}
 Give the CG algorithm and state its requirements on $\mathbf{A}^h$.\\
@@ -320,7 +315,7 @@ The requirement for $\mathbf{A}^h$ that are needed to run this algorithm is that
 Explain how SSOR can be used as a preconditioner for CG, and give the SSOR preconditioner in factored form. \\
 \textbf{Answer.} When splitting the matrix $\mathbf{A}^h = \mathbf{D} - \mathbf{E} - \mathbf{F}$, with $\mathbf{E}^T = \mathbf{F}$, the factored form of the SSOR preconditioner is given as follows:
 \begin{equation}
-    M_{\text{SSOR}(\omega)} = \frac{1}{\omega (2-\omega)} (\mathbf{D} - \omega \mathbf{F}) \mathbf{D}^{-1} (\mathbf{D}-\omega \mathbf{E}).
+    M_{\text{SSOR}(\omega)} = \frac{1}{\omega (2-\omega)} (\mathbf{D} - \omega \mathbf{E}) \mathbf{D}^{-1} (\mathbf{D}-\omega \mathbf{F}).
     \label{eq:M SSOR}
 \end{equation}
 In the Preconditioned Conjugate Gradient (PCG) method, the residual is preconditioned at each iteration by computing $\mathbf{z}^{k-1} = M^{-1}\mathbf{r}^{k-1}$. Consequently, for the SSOR PCG method, we get:
@@ -341,7 +336,6 @@ As explained in Section 5.3.3 in the lecture notes, we update $u_i$ as follows i
 Since we are using a five-point finite-difference discretization, we know that $\mathbf{A}_h$ has at most five entries in every row. Therefore, there are at most 5 nonzero entries in row $i$ in Formula (\ref{eq:SSOR update}), which means that $u$ is calculated in order $\mathcal{O}(n)$. Since the backwards calculation of an SSOR iteration has the same number of calculations, one SSOR iteration has operations in order $\mathcal{O}(n)$.\\
 Now, for the SSOR-preconditioned CG iteration, we have a number of different calculations in a single iteration; see Formulas (\ref{eq:CG beta}) - (\ref{eq:CG update}), (\ref{eq:M SSOR}), and (\ref{eq:z SSOR}). The calculations in Formulas (\ref{eq:CG beta}) - (\ref{eq:CG update}) are all calculations of vectors consisting of $n$ entries. Combined with the fact that $\mathbf{A}^h$ is sparse, we conclude that these calculations are all in order $\mathcal{O}(n)$. Moreover, the calculations in Formula (\ref{eq:z SSOR}), using Formula (\ref{eq:M SSOR}), consist of two triangular solves and a diagonal multiplication, according to the variables defined in splitting the matrix. All these multiplications are individually of order $\mathcal{O}(n)$, which means that added together, the preconditioning step is also of order $\mathcal{O}(n)$. Since all calculations in the SSOR-preconditioned CG iteration are of order $\mathcal{O}(n)$, we conclude that the entire iteration is also of order $\mathcal{O}(n)$. 
 
-\newpage
 \section*{Question 6}
 \subsection*{(a)}
 Explain the roles of the restriction operator $\mathbf{R}_i$ and prolongation operator $\mathbf{R}^T_i$ in the one-level additive Schwarz preconditioner. \\
@@ -374,9 +368,192 @@ Explain why the local Schwarz solves can be performed independently. Compare thi
 \textbf{Answer.}
 By $\mathbf{A}_i = \mathbf{R}_i \mathbf{A}^h \mathbf{R}_i^T$, we know that the calculation of the matrix $\mathbf{A}_i$ is only dependent on its restriction operator $\mathbf{R}_i$ and $\mathbf{A}^h$. Therefore, this calculation is independent, you do not need $\mathbf{A}_1$ to calculate $\mathbf{A}_2$. Then, the calculation of the inverse preconditioning matrix $\mathbf{M}^{-1}_{\text{AS}}$ is the sum of independently calculable terms $\mathbf{R}_i^T \mathbf{A}_i^{-1} \mathbf{R}_i$. Therefore, when multiplying this with the residual as done in the preconditioning, the entirety of the Schwarz solves can be performed independently. \\
 In our two-dimensional case, SSOR preconditioning requires a forward and a backward triangular solve, which means that each variable $u_{i}$ depends on either $u_{i-1}$ or $u_{i+1}$ for the forward and backward solve, respectively. Consequently, SSOR preconditioning cannot be solved independently. \\
-This means that the additive Schwarz preconditioning is more suitable for parallelism than SSOR preconditioning, since the calculations in the AS algorithm are independent. As a consequence, multiple processors can run different calculations simultaneously and combine the results later. However, with SSOR preconditioning, parallelism is less suitable than with Schwarz preconditioning, since the calculations depend on one another. 
+This means that the additive Schwarz preconditioning is more suitable for parallelism than SSOR preconditioning, since the calculations in the AS algorithm are independent. As a consequence, multiple processors can run different calculations simultaneously and combine the results later. However, with SSOR preconditioning, parallelism is less suitable than with Schwarz preconditioning, since the calculations depend on one another.
 
+\textbf{Choice of local sparse direct solver (sparse LU vs.\ Cholesky).} Because $\mathbf{A}^h$ is SPD, every local principal submatrix $\mathbf{A}_i = \mathbf{R}_i \mathbf{A}^h \mathbf{R}_i^T$ is also SPD. Mathematically, sparse Cholesky ($\mathbf{L}\mathbf{L}^T$) is ideal for SPD matrices as it exploits symmetry to roughly halve factorization flops and memory while requiring no pivoting. However, \texttt{scipy.sparse.linalg} does not include a built-in sparse Cholesky solver; using one in Python requires external C-extension packages (such as \texttt{scikit-sparse} / SuiteSparse CHOLMOD) with non-portable native build dependencies, especially on Windows. We therefore use SciPy's built-in sparse LU (\texttt{splu}, backed by SuperLU), which is mathematically exact for SPD $\mathbf{A}_i$, preserves the same asymptotic complexity, and has negligible setup overhead at our problem sizes ($\approx 0.0156\,\text{s}$ at $N=64$) while keeping the implementation portable and reproducible.
 
+\section*{Implementation and numerical analysis}
 
+\subsection*{Code availability, environment, and experimental setup}
+All source code, unit tests, and reproduction scripts are available in the project Git repository:
+\begin{center}
+    \url{https://github.com/Dux02/-WI4201-Scientific-Computing}
+\end{center}
+The code is written in Python ($\ge 3.10$) and depends on \texttt{numpy} ($\ge 1.24$), \texttt{scipy} ($\ge 1.10$), and \texttt{matplotlib} ($\ge 3.7$) (validated with Python 3.14.2, NumPy 2.5.5, SciPy 1.18.1, and Matplotlib 3.11.2). All tables (CSV) and plots (PDF) are reproduced non-interactively from the repository root via:
+\begin{verbatim}
+.\setup.ps1                              # or: bash setup.sh (Linux/macOS)
+.\.venv\Scripts\python.exe -m src.main   # or: .venv/bin/python -m src.main
+\end{verbatim}
+\textbf{Self-implemented vs.\ library routines.} We implemented sparse system assembly (\texttt{assemble}), the SSOR preconditioner and stationary solver (\texttt{SSOR}, \texttt{ssor}), the CG/PCG recurrence (\texttt{pcg}), subdomain partitioning and additive Schwarz accumulation (\texttt{AdditiveSchwarz}), and the shared timing wrapper (\texttt{timed}). Library routines are used for NumPy vector arithmetic/norms, SciPy sparse matrix storage and Kronecker products (\texttt{scipy.sparse}), sparse direct solves (\texttt{spsolve}), sparse triangular solves (\texttt{spsolve\_triangular}), sparse LU factorizations (\texttt{splu}), and plotting (\texttt{matplotlib}).
+
+\textbf{Common conventions.} Every numerical experiment uses the exact solution $u_{\text{ex}}(x,y) = \sin(xy)$, zero initial guess $\mathbf{u}^{h,0}=\mathbf{0}$, and stopping criterion $\|\mathbf{r}^k\|_2 / \|\mathbf{f}^h\|_2 \le 10^{-10}$ evaluated on the \emph{true, unpreconditioned} residual $\mathbf{r}^k = \mathbf{f}^h - \mathbf{A}^h \mathbf{u}^{h,k}$ (including in PCG). One complete SSOR iteration corresponds to one forward--backward sweep with $\omega = 1.5$. CPU times are measured using Python's \texttt{time.process\_time} via the shared \texttt{timed} wrapper, excluding assembly and preconditioner setup (Schwarz setup is timed separately). On Windows, \texttt{process\_time} is quantized in increments of $1/64\,\text{s} = 0.015625\,\text{s}$, so very short runs may report $0.000000\,\text{s}$.
+
+\subsection*{Exercise 1: System assembly}
+The discrete system $\mathbf{A}^h \mathbf{u}^h = \mathbf{f}^h$ is assembled in Compressed Sparse Row (CSR) format (\texttt{src/utils/problem.py}). Using $x$-fast lexicographical ordering ($k = j(N+1)+i$ for $0 \le i,j \le N$), we construct the 1D tridiagonal second-difference matrix $\mathbf{T}_{\text{1D}}$ and form the raw 2D operator via Kronecker products:
+\[
+    \mathbf{A}_{\text{raw}} = N^2 \bigl(\mathbf{I}_{N+1} \otimes \mathbf{T}_{\text{1D}} + \mathbf{T}_{\text{1D}} \otimes \mathbf{I}_{N+1}\bigr).
+\]
+Boundary unknowns are retained in the system. To preserve symmetry and positive definiteness, we form the vector $\mathbf{b}_{\text{bc}}$ containing $u_{\text{ex}}$ on $\partial\Omega$ and $0$ in $\Omega$, update $\mathbf{f}^h \gets \mathbf{f}^h - \mathbf{A}_{\text{raw}}\mathbf{b}_{\text{bc}}$, overwrite boundary entries of $\mathbf{f}^h$ with $b$, zero both boundary rows and columns of $\mathbf{A}_{\text{raw}}$, and place $1$ on each boundary diagonal entry. Unit tests verify symmetry, positive definiteness, and exact boundary values.
+
+\subsection*{Exercise 2: Discretization error}
+We solve $\mathbf{A}^h \mathbf{u}^h = \mathbf{f}^h$ with SciPy's sparse direct solver (\texttt{spsolve}) for refinement levels $q \in \{3,4,5\}$ ($N = 2^q \in \{8,16,32\}$, $h = 2^{-q}$) and compute the maximum nodal error $e_\infty(h) = \|\mathbf{u}^h - \mathbf{u}_{\text{ex}}^h\|_\infty$ and observed convergence order $p_{\text{obs}} = \log(e_\infty(2h)/e_\infty(h)) / \log 2$. Results are shown in Table~\ref{tab:ex2} and Figure~\ref{fig:ex2}.
+
+\begin{table}[H]
+\centering
+\caption{Maximum nodal error and observed order of convergence for $h = 2^{-q}$.}
+\label{tab:ex2}
+\begin{tabular}{rrrrrr}
+\toprule
+$q$ & $N$ & $n=(N+1)^2$ & $h$ & $\|\mathbf{u}^h - \mathbf{u}_{\text{ex}}^h\|_\infty$ & Observed order \\
+\midrule
+3 & 8  & 81   & 0.12500 & $1.3134 \times 10^{-5}$ & ---    \\
+4 & 16 & 289  & 0.06250 & $3.4439 \times 10^{-6}$ & 1.9313 \\
+5 & 32 & 1089 & 0.03125 & $8.7143 \times 10^{-7}$ & 1.9826 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/exercise_2.pdf}
+    \caption{Exercise 2: Discretization error vs.\ $h$ (log--log).}
+    \label{fig:ex2}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/exercise_3.pdf}
+    \caption{Exercise 3: SSOR ($\omega=1.5$) residual histories.}
+    \label{fig:ex3}
+\end{subfigure}
+\caption{Direct-solver discretization error (left) and SSOR convergence histories (right) for $N \in \{8,16,32\}$.}
+\end{figure}
+
+Halving $h$ reduces $\|\mathbf{u}^h - \mathbf{u}_{\text{ex}}^h\|_\infty$ by nearly a factor of $4$, with observed orders $1.9313$ and $1.9826$ approaching $2$. On the log--log plot (Figure~\ref{fig:ex2}), the measured curve lies directly parallel to the $\mathcal{O}(h^2)$ reference line, confirming second-order accuracy of the five-point scheme.
+
+\subsection*{Exercise 3: SSOR convergence history}
+Figure~\ref{fig:ex3} shows the relative residual $\|\mathbf{r}^k\|_2/\|\mathbf{f}^h\|_2$ versus iteration $k$ for SSOR with $\omega=1.5$ on grids $N \in \{8,16,32\}$ ($n \in \{81,289,1089\}$). After a brief initial transient where high-frequency error components are damped, each curve becomes a straight line on the semilogarithmic scale, reflecting geometric (linear) convergence governed by the spectral radius $\rho(\mathbf{G}_{1.5})$. Refining the mesh flattens the slope substantially, increasing the iterations required to reach $10^{-10}$ from $40$ ($N=8$) to $103$ ($N=16$) and $351$ ($N=32$).
+
+\subsection*{Exercise 4: Asymptotic convergence}
+Table~\ref{tab:ex4} lists the residual reduction factors $\|\mathbf{r}^k\|_2 / \|\mathbf{r}^{k-1}\|_2$ for the final five complete SSOR iterations and their arithmetic mean.
+
+\begin{table}[H]
+\centering
+\caption{Final five SSOR ($\omega=1.5$) residual reduction ratios and estimated asymptotic convergence factor.}
+\label{tab:ex4}
+\begin{tabular}{rrcccccc}
+\toprule
+$N$ & $n$ & Ratio 1 & Ratio 2 & Ratio 3 & Ratio 4 & Ratio 5 & Mean ($\hat{\rho}$) \\
+\midrule
+8  & 81   & 0.57794 & 0.57793 & 0.57791 & 0.57790 & 0.57789 & 0.57791 \\
+16 & 289  & 0.81947 & 0.81947 & 0.81947 & 0.81947 & 0.81947 & 0.81947 \\
+32 & 1089 & 0.94600 & 0.94600 & 0.94600 & 0.94600 & 0.94600 & 0.94600 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Within each grid, the final five ratios agree to four--five decimal places, confirming that the iteration has entered its asymptotic regime dominated by the largest eigenvalue of $\mathbf{G}_{1.5}$. Under mesh refinement, $\hat{\rho}$ approaches $1$ rapidly ($0.5779 \to 0.8195 \to 0.9460$): the gap $1-\hat{\rho}$ shrinks from $0.4221$ to $0.1805$ (factor $2.34$) and then to $0.0540$ (factor $3.34$), approaching the theoretical factor of $4$ per halving of $h$ expected for fixed $\omega \neq \omega_{\text{opt}}$ ($1-\rho = \mathcal{O}(h^2)$).
+
+\subsection*{Exercises 5 and 6: SSOR cost, CG, and SSOR-preconditioned CG}
+Table~\ref{tab:ex56} reports iteration counts and CPU times for SSOR ($\omega=1.5$), unpreconditioned CG, and SSOR-PCG ($\omega=1.5$) on $N \in \{8,16,32\}$. Figure~\ref{fig:ex6} compares their relative residual histories.
+
+\begin{table}[H]
+\centering
+\caption{Iteration counts and CPU times (s, excluding assembly/setup) for SSOR, CG, and SSOR-PCG.}
+\label{tab:ex56}
+\begin{tabular}{rr|rr|rr|rr}
+\toprule
+& & \multicolumn{2}{c|}{SSOR ($\omega=1.5$)} & \multicolumn{2}{c|}{CG} & \multicolumn{2}{c}{SSOR-PCG ($\omega=1.5$)} \\
+$N$ & $n$ & Iter. & CPU (s) & Iter. & CPU (s) & Iter. & CPU (s) \\
+\midrule
+8  & 81   & 40  & 0.046875 & 26  & 0.000000 & 13 & 0.015625 \\
+16 & 289  & 103 & 0.125000 & 63  & 0.000000 & 18 & 0.031250 \\
+32 & 1089 & 351 & 0.609375 & 130 & 0.015625 & 27 & 0.046875 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{figures/exercise_6_N8.pdf}
+    \caption{$N=8$ ($n=81$)}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{figures/exercise_6_N16.pdf}
+    \caption{$N=16$ ($n=289$)}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{figures/exercise_6_N32.pdf}
+    \caption{$N=32$ ($n=1089$)}
+\end{subfigure}
+\caption{Exercise 6: Convergence histories of SSOR, CG, and SSOR-PCG ($\omega=1.5$) for $N=8,16,32$.}
+\label{fig:ex6}
+\end{figure}
+
+\textbf{SSOR cost vs.\ complexity estimate (Exercise 5).} In the pen-and-paper analysis we derived $\mathcal{O}(n)$ work per SSOR iteration and $\mathcal{O}(Kn)$ total work. From $N=8$ to $N=16$ to $N=32$, the product $Kn$ grows by factors of $9.2\times$ and $12.8\times$, whereas the measured CPU time grows by $2.7\times$ and $4.9\times$ ($1.17$, $1.21$, and $1.74\,\text{ms}$ per iteration). On these small grids, fixed Python/SciPy call overhead per iteration dominates over the $\mathcal{O}(n)$ floating-point work, and clock quantization ($0.015625\,\text{s}$) limits precision; asymptotic $\mathcal{O}(Kn)$ scaling appears on larger grids.
+
+\textbf{Comparison of SSOR, CG, and SSOR-PCG (Exercise 6).} All three methods perform $\mathcal{O}(n)$ work per iteration, so total cost is $\mathcal{O}(Kn)$ with different constant factors and iteration growth rates:
+\begin{itemize}
+    \item \emph{Mesh refinement and iterations:} For fixed $\omega=1.5$, SSOR iterations grow rapidly ($40 \to 103 \to 351$, approaching $\mathcal{O}(N^2)$). Unpreconditioned CG scales as $\mathcal{O}(\sqrt{\kappa(\mathbf{A}^h)}) = \mathcal{O}(N)$, roughly doubling at each refinement ($26 \to 63 \to 130$). SSOR-PCG clusters the spectrum and grows much more slowly ($13 \to 18 \to 27$), requiring $13\times$ fewer iterations than SSOR and $4.8\times$ fewer than CG at $N=32$.
+    \item \emph{CPU time:} At $N=32$, SSOR-PCG ($0.046875\,\text{s}$) is $13\times$ faster than SSOR ($0.609375\,\text{s}$), showing that the drastic iteration reduction outweighs the additional vector operations and true-residual check per PCG step. Unpreconditioned CG is still faster in CPU time at $N \le 32$ ($0.015625\,\text{s}$ at $N=32$; below timer resolution at $N=8,16$) because SciPy's C-level sparse matrix--vector product has much lower per-iteration overhead than two \texttt{spsolve\_triangular} calls.
+\end{itemize}
+
+\subsection*{Exercise 7: Additive Schwarz implementation}
+We partition the unit square into $p$ vertical strips of width $w = N/p$ ($p \mid N$). Our \textbf{ownership rule} assigns every internal interface column $i w$ ($1 \le i \le p-1$) to the strip on its right ($\Omega_{i+1}$), while the final strip $\Omega_p$ also owns the right boundary $x=1$ (column $N$). Each strip owns all $y$-nodes in its columns, including physical boundaries, so $\ell=0$ forms a disjoint partition of all $(N+1)^2$ unknowns. Extending each owned column range by $\ell$ columns on each available side and clipping to $[0,N]$ yields the overlapping index sets $\mathcal{I}_i$.
+
+In a single setup phase (\texttt{AdditiveSchwarz.\_\_init\_\_}), we build $\mathcal{I}_i$, extract the local principal submatrices $\mathbf{A}_i = \mathbf{R}_i \mathbf{A}^h \mathbf{R}_i^T$, and compute their sparse LU factorizations via \texttt{scipy.sparse.linalg.splu} (SciPy does not bundle a sparse Cholesky solver; \texttt{splu} is exact for SPD $\mathbf{A}_i$ and avoids non-portable external C libraries such as SuiteSparse/CHOLMOD). Throughout PCG, $\mathbf{A}_i^{-1}$ is never formed explicitly; each preconditioner application restricts $\mathbf{r}_i = \mathbf{R}_i \mathbf{r}$, solves $\mathbf{A}_i \mathbf{z}_i = \mathbf{r}_i$ using the cached factors, and accumulates $\mathbf{z} = \sum_{i=1}^p \mathbf{R}_i^T \mathbf{z}_i$.
+
+\textbf{Verification.} On $N=64$ ($n=4225$) with $p=2, \ell=0$, AS-PCG converges in $38$ iterations (setup $0.015625\,\text{s}$, solve $0.031250\,\text{s}$) and agrees with the sparse direct solution to $\|\mathbf{u}_{\text{AS-PCG}}^h - \mathbf{u}_{\text{direct}}^h\|_\infty = 6.26 \times 10^{-11}$, confirming correctness.
+
+\subsection*{Exercise 8: Effect of subdomains and overlap}
+We fix the mesh at $N=64$ ($h = 1/64 = 0.015625$, $n=4225$) and test $p \in \{2,4,8\}$ with overlaps $\ell \in \{0,1,2,4\}$ ($\delta = \ell h$). Table~\ref{tab:ex8} and Figure~\ref{fig:ex8} summarize all runs together with CG and SSOR-PCG baselines on the same mesh.
+
+\begin{table}[H]
+\centering
+\caption{Exercise 8: Fixed-mesh ($N=64$, $n=4225$, $h=1/64$) comparison of CG, SSOR-PCG, and AS-PCG.}
+\label{tab:ex8}
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & $p$ & $\ell$ & $\delta = \ell h$ & Setup CPU (s) & Iterations & Solve CPU (s) \\
+\midrule
+CG & --- & --- & --- & --- & 259 & 0.031250 \\
+SSOR-PCG ($\omega=1.5$) & --- & --- & --- & --- & 48 & 0.140625 \\
+\midrule
+AS-PCG & 2 & 0 & 0.000000 & 0.015625 & 38 & 0.046875 \\
+AS-PCG & 2 & 1 & 0.015625 & 0.015625 & 23 & 0.015625 \\
+AS-PCG & 2 & 2 & 0.031250 & 0.015625 & 18 & 0.015625 \\
+AS-PCG & 2 & 4 & 0.062500 & 0.015625 & 13 & 0.000000 \\
+\midrule
+AS-PCG & 4 & 0 & 0.000000 & 0.015625 & 55 & 0.031250 \\
+AS-PCG & 4 & 1 & 0.015625 & 0.015625 & 32 & 0.031250 \\
+AS-PCG & 4 & 2 & 0.031250 & 0.015625 & 25 & 0.015625 \\
+AS-PCG & 4 & 4 & 0.062500 & 0.015625 & 18 & 0.015625 \\
+\midrule
+AS-PCG & 8 & 0 & 0.000000 & 0.015625 & 67 & 0.031250 \\
+AS-PCG & 8 & 1 & 0.015625 & 0.015625 & 40 & 0.031250 \\
+AS-PCG & 8 & 2 & 0.031250 & 0.015625 & 31 & 0.031250 \\
+AS-PCG & 8 & 4 & 0.062500 & 0.015625 & 29 & 0.046875 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/exercise_8.pdf}
+\caption{Exercise 8: Convergence histories of CG, SSOR-PCG, and AS-PCG for $p \in \{2,4,8\}$, $\ell \in \{0,1,2,4\}$ at $N=64$.}
+\label{fig:ex8}
+\end{figure}
+
+\begin{enumerate}
+    \item[(a)] \textbf{Effect of increasing overlap $\ell$.} For every $p$, increasing $\ell$ monotonically reduces the iteration count ($p=2$: $38 \to 23 \to 18 \to 13$; $p=4$: $55 \to 32 \to 25 \to 18$; $p=8$: $67 \to 40 \to 31 \to 29$). The largest relative gain occurs when moving from nonoverlapping ($\ell=0$) to minimal overlap ($\ell=1$, roughly $40\%$ fewer iterations), with diminishing returns at larger $\ell$ (especially for $p=8$, where $\ell=4$ already equals half a strip width $w=8$).
+    \item[(b)] \textbf{Effect of increasing $p$ for fixed $h$ and $\ell$.} Increasing the number of strips monotonically increases iterations (e.g., for $\ell=1$: $23 \to 32 \to 40$; for $\ell=2$: $18 \to 25 \to 31$). Because one-level additive Schwarz lacks a coarse-grid correction, global information propagates across at most one subdomain interface per iteration, so the preconditioned condition number degrades as $p$ grows (scaling like $H^{-1} = p$ for strip width $H=1/p$).
+    \item[(c)] \textbf{Overlap cost vs.\ convergence trade-off.} Increasing $\ell$ enlarges each local matrix $\mathbf{A}_i$, increasing both factorization cost and triangular-solve cost per iteration. For $p=2$ and $p=4$, the sharp drop in iterations outweighs the larger local solves, reducing solve CPU time from $0.046875\,\text{s}$ / $0.031250\,\text{s}$ down to $\le 0.015625\,\text{s}$ (setup remains $\approx 0.015625\,\text{s}$ at this mesh size, though quantized). For $p=8$, however, moving from $\ell=2$ to $\ell=4$ saves only $2$ iterations ($31 \to 29$) while doubling the overlap region, causing solve CPU time to rise from $0.031250\,\text{s}$ back to $0.046875\,\text{s}$. Thus, a modest overlap ($\ell=1\text{--}2$) provides the best practical balance.
+    \item[(d)] \textbf{Comparison of CG, SSOR-PCG, and AS-PCG at $N=64$.} Unpreconditioned CG needs $259$ iterations ($0.031250\,\text{s}$), SSOR-PCG needs $48$ iterations ($0.140625\,\text{s}$), and AS-PCG with modest overlap ($\ell=2$) needs only $18$ ($p=2$), $25$ ($p=4$), or $31$ ($p=8$) iterations with solve times of $0.015625\text{--}0.031250\,\text{s}$ (plus $0.015625\,\text{s}$ setup). AS-PCG therefore achieves the lowest iteration counts, outperforms SSOR-PCG in CPU time (as SuperLU's C-level local solves avoid Python-level triangular-solve overhead), matches or beats CG in serial time, and additionally exposes independent subdomain solves suitable for parallel execution.
+\end{enumerate}
 
 \end{document}

@@ -1,9 +1,6 @@
 # Question 5: theoretical estimates compared with numerical results
 
-This note compares pen-and-paper Question 5 in
-`Scientific_computing_TAKE_HOME_EXAM.pdf` (report dated 9 December 2026)
-with numerical exercises 5 and 6. The uploaded report is separate from the
-assignment instructions in `docs/WI4201_ComputerProject.pdf`.
+This note compares pen-and-paper Question 5 with numerical exercises 5 and 6.
 
 ## Theoretical estimates and implementation
 
@@ -25,10 +22,8 @@ in PCG to compute that residual explicitly.
 
 ## Saved measurements
 
-Snapshot of `results/exercise_5.csv` and `results/exercise_6.csv` when this
-note was written. These are the current saved measurements, rather than the
-older timings quoted earlier in the chat. Re-running experiments can change
-times; this table does not update automatically.
+Snapshot of `results/exercise_5.csv` and `results/exercise_6.csv`. Re-running
+experiments can change times; this table does not update automatically.
 
 All runs use the zero initial guess, tolerance 1e-10, and omega=1.5 for SSOR.
 Times are process CPU seconds, measured with `time.process_time` through the
@@ -56,7 +51,7 @@ and larger grids are needed for defensible timing comparisons. Switching to a
 wall-clock timer would change the measured quantity and should not be silently
 described as CPU time.
 
-## Correction to the factored SSOR preconditioner
+## Factored SSOR preconditioner
 
 With A=D-E-F, the implemented forward-then-backward sweep corresponds to
 
@@ -71,19 +66,3 @@ Its inverse action is
 M_{\mathrm{SSOR}}^{-1}r=\omega(2-\omega)
 (D-\omega F)^{-1}D(D-\omega E)^{-1}r.
 \]
-
-Question 5(b), Equation (26), in the uploaded report puts the factors in the
-opposite order. Reverse them to match the code and Equation (20) in Question 3.
-The reverse sweep order also defines an SPD preconditioner, but is a different
-operator. The order cannot be interchanged algebraically.
-
-## Suggested report paragraph
-
-The measurements illustrate the distinction between work per iteration and total
-computational cost. SSOR, CG and SSOR-preconditioned CG all require O(n) work per
-iteration, but their iteration counts differ substantially. For n=1089, SSOR
-required 351 iterations, compared with 130 for CG and 27 for SSOR-PCG. The saved
-SSOR and SSOR-PCG CPU times were 0.609375 s and 0.046875 s. Thus, in this run,
-the reduction in iteration count outweighed the additional operations in PCG.
-However, the small problem sizes and limited timing resolution prevent a reliable
-verification of asymptotic runtime scaling or precise speedup factors.

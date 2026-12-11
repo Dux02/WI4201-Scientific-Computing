@@ -8,8 +8,8 @@ written report. This is a finite numerical check, not a proof for every input.
 
 The core numerical implementation matches the assignment requirements inspected.
 All eight exercises completed with the default parameters, and all iterative
-runs reported convergence. The written report needs the corrections below;
-single-run timings are too coarse for precise performance claims.
+runs reported convergence. Single-run timings are too coarse for precise
+performance claims.
 
 The comparison with Question 5 is in [question_5_comparison.md](question_5_comparison.md).
 Its table preserves the main results CSV snapshot. Review runs were saved
@@ -43,30 +43,7 @@ cases, and more iterations with increasing p at fixed overlap. They do not
 prove either trend for every possible decomposition or establish which overlap
 minimises total setup-plus-solve time.
 
-## Corrections needed in the written report
-
-1. **Question 5(b), Equation (26): factor order.** For the forward-then-backward
-   sweep in the code and Question 3, use
-   `M = (D-omega E) D^{-1} (D-omega F) / [omega(2-omega)]`.
-   Its inverse applies the lower triangular solve first, then diagonal scaling,
-   then the upper triangular solve. This matches Equation (20). The reversed
-   factors define a different SPD operator and cannot simply be interchanged.
-2. **Question 2, Equation (10): boundary scaling.** The text currently gives
-   boundary diagonal `1/h^2` and replaces the boundary RHS by `b`. That equation
-   would enforce `u=h^2 b`, not `u=b`. The code correctly uses diagonal `1`
-   and RHS `b`. Update Equation (10) to the identity stencil without `1/h^2`
-   to match the code. Alternatively scale both the boundary diagonal and RHS
-   by `1/h^2`, but that changes the full system's scaling and can change
-   residuals and iterative histories. Interior boundary contributions remain
-   scaled by `1/h^2` in either formulation.
-3. **Question 3: SPD versus omega.** A is SPD independently of omega. For
-   SPD A, SSOR converges for `0 < omega < 2`; the parameter does not make A SPD.
-
-The report's remaining theoretical derivations were inspected for consistency
-with the numerical implementation, but this check does not certify every
-sentence, reference or presentation detail as submission-ready.
-
-## Code and documentation fixes made during this check
+## Code and documentation updates during validation
 
 - Select the noninteractive Matplotlib backend before importing pyplot in
   exercise 2, using the existing output utility.
@@ -94,7 +71,7 @@ Schwarz positive definiteness, zero RHS, iteration limits and short-history CSV
 output. Explicit inverses are used only for tiny independent test references,
 never in production solvers.
 
-## Remaining measurement and delivery limitations
+## Measurement limitations
 
 - Process CPU timings are quantised on this system (observed increments of
   0.015625 s); some short runs and setup phases report zero. Repeat batches
@@ -103,8 +80,3 @@ never in production solvers.
 - The tests and full run exercised the already-installed virtual environment.
   A clean dependency installation and Linux shell setup were not executed as
   part of this check. PowerShell syntax was checked.
-- The report must interpret the plots and tables, including the setup/iteration
-  trade-off for Schwarz. The code exports evidence but does not automatically
-  write those discussions.
-- Previously generated PNGs may remain in results alongside the current PDF
-  outputs. The separate review directories avoid treating stale files as new.

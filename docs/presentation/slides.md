@@ -352,7 +352,7 @@ $$
 For SPD $A$ and $0<\omega<2$, this preconditioner is SPD.
 
 <!--
-Read products from right to left when applying them. Solve with D-omega E first, multiply by D, then solve with D-omega F and scale. The matrix A is SPD independently of omega. The omega interval guarantees the appropriate SSOR properties. The initial uploaded report Equation (26) reverses the factors relative to the code and Equation (20); these slides use the code-consistent order.
+Read products from right to left when applying them. Solve with D-omega E first, multiply by D, then solve with D-omega F and scale. The matrix A is SPD independently of omega. The omega interval guarantees the appropriate SSOR properties.
 Source: src/utils/solvers.py; docs/question_5_comparison.md; written report Question 3 Equation (20).
 -->
 

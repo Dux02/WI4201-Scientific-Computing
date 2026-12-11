@@ -197,9 +197,9 @@ p = q = N + 1.
 \end{equation}
 \newpage
 \section*{Question 3}
-Describe SSOR as a stationary iterative method. Use the lecture convention $A^h = D - E - F$, where $D$ contains the diagonal entries, and $-E$ and $-F$ are the strictly lower and upper triangular parts, respectively. Denote the relaxation parameter by $\omega$. Give one complete SSOR iteration and explain why the method can be applied to this linear system.\\
+Describe SSOR as a stationary iterative method. Use the lecture convention $\mathbf{A}^h = \mathbf{D} - \mathbf{E} - \mathbf{F}$, where $\mathbf{D}$ contains the diagonal entries, and $-\mathbf{E}$ and $-\mathbf{F}$ are the strictly lower and upper triangular parts, respectively. Denote the relaxation parameter by $\omega$. Give one complete SSOR iteration and explain why the method can be applied to this linear system.\\
 \textbf{Answer.}
-Recall that the system matrix $\mathbf{A}^h$ is symmetric positive definite (SPD) independently of the relaxation parameter $\omega$. Because $\mathbf{A}^h$ is SPD, the SSOR method is guaranteed to converge for any $0 < \omega < 2$. Additionally, the diagonal entries of $\mathbf{A}^h$ are strictly positive, ensuring that $D$ is invertible and we never divide by zero.
+Recall that the system matrix $\mathbf{A}^h$ is symmetric positive definite (SPD) independently of the relaxation parameter $\omega$. Because $\mathbf{A}^h$ is SPD, the SSOR method is guaranteed to converge for any $0 < \omega < 2$. Additionally, the diagonal entries of $\mathbf{A}^h$ are strictly positive, ensuring that $\mathbf{D}$ is invertible and we never divide by zero.
 
 Recall that SSOR looks as shown in Algorithm~\ref{alg:ssor}:
 \begin{algorithm}
@@ -209,61 +209,61 @@ Recall that SSOR looks as shown in Algorithm~\ref{alg:ssor}:
     \Statex{\textbf{Forward sweep}}
     \For{$i = 1 \to n$}
         \State $\sigma \gets u(i)$ \Comment{$\sigma$ is an auxiliary variable}
-        \State $u(i) \gets \bigl[f(i) - A(i, 1 : i - 1) \cdot u(1 : i - 1) - A(i, i + 1 : n) \cdot u(i + 1 : n)\bigr] / A(i, i)$
+        \State $u(i) \gets \bigl[f(i) - \mathbf{A}(i, 1 : i - 1) \cdot u(1 : i - 1) - \mathbf{A}(i, i + 1 : n) \cdot u(i + 1 : n)\bigr] / \mathbf{A}(i, i)$
         \State $u(i) \gets (1 - \omega)\sigma + \omega u(i)$
     \EndFor
     
     \Statex{\textbf{Backward sweep}}
     \For{$i = n \to 1$}
         \State $\sigma \gets u(i)$ \Comment{$\sigma$ is an auxiliary variable}
-        \State $u(i) \gets \bigl[f(i) - A(i, 1 : i - 1) \cdot u(1 : i - 1) - A(i, i + 1 : n) \cdot u(i + 1 : n)\bigr] / A(i, i)$
+        \State $u(i) \gets \bigl[f(i) - \mathbf{A}(i, 1 : i - 1) \cdot u(1 : i - 1) - \mathbf{A}(i, i + 1 : n) \cdot u(i + 1 : n)\bigr] / \mathbf{A}(i, i)$
         \State $u(i) \gets (1 - \omega)\sigma + \omega u(i)$
     \EndFor
 \end{algorithmic}
 \end{algorithm}
-Here, we consider $A_{ii}$ to be the diagonal entries $D_{ii}$, $-A(i, 1:i-1)$ to be the entries of the strictly lower triangular matrix $E$, and $-A(i, i+1:n)$ to be the entries of the strictly upper triangular matrix $F$ (such that $A^h = D - E - F$).
+Here, we consider $\mathbf{A}_{ii}$ to be the diagonal entries $\mathbf{D}_{ii}$, $-\mathbf{A}(i, 1:i-1)$ to be the entries of the strictly lower triangular matrix $\mathbf{E}$, and $-\mathbf{A}(i, i+1:n)$ to be the entries of the strictly upper triangular matrix $\mathbf{F}$ (such that $\mathbf{A}^h = \mathbf{D} - \mathbf{E} - \mathbf{F}$).
 
 Let us zoom into the first for-loop of the algorithm. This can be rewritten as shown in Equation~(\ref{eq:forward_sweep}):
 \begin{equation}
 \begin{aligned}
-u_i^{(k+\frac{1}{2})} &= (1-\omega)u_i^{(k)}+\omega \frac{f_i+(Eu^{(k+\frac{1}{2})})_{i}+(Fu^{(k)})_{i}}{D_{ii}} \\
-Du^{(k+\frac{1}{2})} &= (1-\omega)Du^{(k)}+\omega f_h+\omega Eu^{(k+\frac{1}{2})}+\omega Fu^{(k)}\\
-(D-\omega E)u^{(k+\frac{1}{2})} &= (1-\omega)Du^{(k)}+\omega f_h+\omega Fu^{(k)}
+u_i^{(k+\frac{1}{2})} &= (1-\omega)u_i^{(k)}+\omega \frac{f_i+(\mathbf{E}u^{(k+\frac{1}{2})})_{i}+(\mathbf{F}u^{(k)})_{i}}{\mathbf{D}_{ii}} \\
+\mathbf{D}u^{(k+\frac{1}{2})} &= (1-\omega)\mathbf{D}u^{(k)}+\omega f_h+\omega \mathbf{E}u^{(k+\frac{1}{2})}+\omega \mathbf{F}u^{(k)}\\
+(\mathbf{D}-\omega \mathbf{E})u^{(k+\frac{1}{2})} &= (1-\omega)\mathbf{D}u^{(k)}+\omega f_h+\omega \mathbf{F}u^{(k)}
 \end{aligned}
 \label{eq:forward_sweep}
 \end{equation}
 Now we work out the second for-loop of the SSOR method as shown in Equation~(\ref{eq:backward_sweep}):
 \begin{equation}
 \begin{aligned}
-(D-\omega F)u^{(k+1)} &= (1-\omega)Du^{(k+\frac{1}{2})}+\omega f_h+\omega Eu^{(k+\frac{1}{2})} \\ 
-&= [(1-\omega)D+\omega E]u^{(k+\frac{1}{2})} + \omega f_h \\ 
-u^{(k+1)} &= (D-\omega F)^{-1}[[(1-\omega)D+\omega E]u^{(k+\frac{1}{2})}+\omega f_h]
+(\mathbf{D}-\omega \mathbf{F})u^{(k+1)} &= (1-\omega)\mathbf{D}u^{(k+\frac{1}{2})}+\omega f_h+\omega \mathbf{E}u^{(k+\frac{1}{2})} \\ 
+&= [(1-\omega)\mathbf{D}+\omega \mathbf{E}]u^{(k+\frac{1}{2})} + \omega f_h \\ 
+u^{(k+1)} &= (\mathbf{D}-\omega \mathbf{F})^{-1}[[(1-\omega)\mathbf{D}+\omega \mathbf{E}]u^{(k+\frac{1}{2})}+\omega f_h]
 \end{aligned}
 \label{eq:backward_sweep}
 \end{equation}
 Now we aim to write it in the form $u^{(k+1)} = G_\omega u^{(k)} + c_\omega$, as this proves that the method is a stationary iterative method:
 \begin{equation}
 \begin{aligned}
-u^{(k+1)} &= (D - \omega F)^{-1}\Bigl[\bigl((1 - \omega)D + \omega E\bigr)(D - \omega E)^{-1}\bigl[(1 - \omega)Du^{(k)} + \omega f_h + \omega F u^{(k)}\bigr] + \omega f_h\Bigr] \\
-&= (D - \omega F)^{-1}\bigl((1 - \omega)D + \omega E\bigr)(D - \omega E)^{-1}\bigl[(1 - \omega)D + \omega F\bigr]u^{(k)} \\
-&\quad + (D - \omega F)^{-1}\Bigl[\bigl((1 - \omega)D + \omega E\bigr)(D - \omega E)^{-1} + I\Bigr]\omega f_h
+u^{(k+1)} &= (\mathbf{D} - \omega \mathbf{F})^{-1}\Bigl[\bigl((1 - \omega)\mathbf{D} + \omega \mathbf{E}\bigr)(\mathbf{D} - \omega \mathbf{E})^{-1}\bigl[(1 - \omega)\mathbf{D}u^{(k)} + \omega f_h + \omega \mathbf{F} u^{(k)}\bigr] + \omega f_h\Bigr] \\
+&= (\mathbf{D} - \omega \mathbf{F})^{-1}\bigl((1 - \omega)\mathbf{D} + \omega \mathbf{E}\bigr)(\mathbf{D} - \omega \mathbf{E})^{-1}\bigl[(1 - \omega)\mathbf{D} + \omega \mathbf{F}\bigr]u^{(k)} \\
+&\quad + (\mathbf{D} - \omega \mathbf{F})^{-1}\Bigl[\bigl((1 - \omega)\mathbf{D} + \omega \mathbf{E}\bigr)(\mathbf{D} - \omega \mathbf{E})^{-1} + I\Bigr]\omega f_h
 \end{aligned}
 \label{eq:stationary_form}
 \end{equation}
-So $G_{\omega} = (D - \omega F)^{-1}\bigl((1 - \omega)D + \omega E\bigr)(D - \omega E)^{-1}\bigl[(1 - \omega)D + \omega F\bigr]$.
+So $G_{\omega} = (\mathbf{D} - \omega \mathbf{F})^{-1}\bigl((1 - \omega)\mathbf{D} + \omega \mathbf{E}\bigr)(\mathbf{D} - \omega \mathbf{E})^{-1}\bigl[(1 - \omega)\mathbf{D} + \omega \mathbf{F}\bigr]$.
 Now we simplify the $c_\omega$ term, as shown in Equation~(\ref{eq:c_w}):
 \begin{equation}
 \begin{aligned}
-c_\omega &= (D-\omega F)^{-1}\Bigl[\bigl((1-\omega)D+\omega E\bigr)(D-\omega E)^{-1} + I\Bigr]\omega f_h \\
-&= (D-\omega F)^{-1}\bigl((1-\omega)D+\omega E+(D-\omega E)\bigr)(D-\omega E)^{-1}\omega f_h \\
-&= (D-\omega F)^{-1}\bigl((1-\omega)D+D\bigr)(D-\omega E)^{-1}\omega f_h \\
-&= (D-\omega F)^{-1}(2-\omega)D(D-\omega E)^{-1}\omega f_h \\
-&= \omega(2-\omega)(D-\omega F)^{-1}D(D-\omega E)^{-1}f_h
+c_\omega &= (\mathbf{D}-\omega \mathbf{F})^{-1}\Bigl[\bigl((1-\omega)\mathbf{D}+\omega \mathbf{E}\bigr)(\mathbf{D}-\omega \mathbf{E})^{-1} + I\Bigr]\omega f_h \\
+&= (\mathbf{D}-\omega \mathbf{F})^{-1}\bigl((1-\omega)\mathbf{D}+\omega \mathbf{E}+(\mathbf{D}-\omega \mathbf{E})\bigr)(\mathbf{D}-\omega \mathbf{E})^{-1}\omega f_h \\
+&= (\mathbf{D}-\omega \mathbf{F})^{-1}\bigl((1-\omega)\mathbf{D}+\mathbf{D}\bigr)(\mathbf{D}-\omega \mathbf{E})^{-1}\omega f_h \\
+&= (\mathbf{D}-\omega \mathbf{F})^{-1}(2-\omega)\mathbf{D}(\mathbf{D}-\omega \mathbf{E})^{-1}\omega f_h \\
+&= \omega(2-\omega)(\mathbf{D}-\omega \mathbf{F})^{-1}\mathbf{D}(\mathbf{D}-\omega \mathbf{E})^{-1}f_h
 \end{aligned}
 \label{eq:c_w}
 \end{equation}
 
-Since both the iteration matrix $G_\omega$ and vector $c_\omega$ depend only on fixed system components $(D,E,F,f_h)$ and constant parameters, they do not depend on the iteration index $k$. Thus, the update rule remains identical at every step, making SSOR a stationary iterative method.
+Since both the iteration matrix $G_\omega$ and vector $c_\omega$ depend only on fixed system components $(\mathbf{D},\mathbf{E},\mathbf{F},f_h)$ and constant parameters, they do not depend on the iteration index $k$. Thus, the update rule remains identical at every step, making SSOR a stationary iterative method.
 \newpage
 \section*{Question 4}
 \textbf{Computational cost.} Derive the computational cost of one complete SSOR iteration in terms of $n$, using the sparsity structure of $A^h$. If $K$ iterations are needed to satisfy Equation~\eqref{eq:stopping_criteria}, estimate the total computational cost until convergence. Express your estimates in $\mathcal{O}$-notation; exact operation counts are not required.
@@ -377,6 +377,6 @@ In our two-dimensional case, SSOR preconditioning requires a forward and a backw
 This means that the additive Schwarz preconditioning is more suitable for parallelism than SSOR preconditioning, since the calculations in the AS algorithm are independent. As a consequence, multiple processors can run different calculations simultaneously and combine the results later. However, with SSOR preconditioning, parallelism is less suitable than with Schwarz preconditioning, since the calculations depend on one another. 
 
 
-
+% Insert references here
 
 \end{document}

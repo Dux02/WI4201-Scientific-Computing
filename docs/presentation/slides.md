@@ -199,6 +199,9 @@ Source: results/exercise_4.csv; results/exercise_5.csv.
 Fixed problem: $N=32$, $n=1089$, $\omega=1.5$.
 
 <!--
+IF ASKED about the CG bump (about iterations 46-67): CG minimises the A-norm of the error, not the residual, so ||r||_2 can rise for a while. The A-norm error decreased at every one of the 130 iterations. The bump is large here because of our boundary rows: each boundary node has the identity equation 1*u=b, but interior rows are scaled by 1/h^2. That gives A an eigenvalue of 1 far below the interior spectrum (about 19.7 to 8172). CG removes this outlier around iterations 56-71, and the interior residual grows meanwhile. After that, convergence speeds up (ratio about 0.93 -> 0.7). Check: scaling the boundary rows by N^2 gives the same solution, removes most of the bump, and cuts CG from 130 to 111 iterations.
+IF ASKED why SSOR-PCG has no bump: SSOR scales every row by its diagonal D. Boundary rows are decoupled identity rows (E=F=0, D=1), so they map to the single eigenvalue omega(2-omega)=0.75 of M^-1 A. The interior part maps into [0.054, 1]. The boundary eigenvalue now lies inside the spectrum instead of being an outlier. The condition number also drops from about 8200 to about 18.5. Its residual decreases at every iteration (largest ratio 0.75).
+
 SSOR needs 351 iterations, CG 130 and SSOR-PCG 27. PCG modifies the search directions using an SPD inverse preconditioner. It does not change the required solution or replace the true residual stopping test. SSOR-PCG uses two triangular solves per preconditioner application.
 Source: results/exercise_6.csv; results/exercise_5.csv; deterministic regenerated histories in figures/histories.json.
 -->
@@ -256,6 +259,13 @@ Source: results/exercise_5.csv; results/exercise_6.csv; results/exercise_8.csv. 
 Illustration: $N=16$, $p=4$, $\ell=1$. Dots mark owned columns.
 
 <!--
+SAY (my part starts here):
+- We split the grid into p vertical strips. Each strip covers whole columns, top to bottom, including the boundary rows.
+- Strip i owns columns i*w up to (i+1)*w-1, with w=N/p. Each interface column belongs to the strip on its right, and the last strip also owns x=1. So with ell=0 every node has exactly one owner.
+- Overlap: widen every strip by ell columns on each side and stop at the domain edge.
+- This picture is N=16, p=4, ell=1 for readability. The results that follow all use N=64.
+IF ASKED: delta=ell*h is the one-sided extension. Two neighbouring strips share 2*ell columns.
+
 The pale bands show the extended subdomains. Each column includes all y nodes. Internal interface columns belong to the strip on their right, and the final strip also owns x=1. We extend each owned index range by ell columns and clip at the physical boundary. This discrete ownership rule avoids duplicate ownership when ell=0. The figure illustrates the rule; the numerical study on the following slides fixes N=64.
 Source: AdditiveSchwarz in src/utils/solvers.py. Diagram generated directly from the same stated ownership rule.
 -->
@@ -277,6 +287,15 @@ For $N=64$, $p=2$, $\ell=0$, AS-PCG agrees with the direct
 solution to about **$6.3\times10^{-11}$** in maximum norm.
 
 <!--
+SAY:
+- R_i restricts: it picks out the unknowns of strip i. R_i^T puts a local vector back into the global one.
+- A_i = R_i A R_i^T is the block of A belonging to that strip.
+- Applying M^-1 to a residual: cut the residual into strips, solve each strip exactly, add the corrections. Overlapping parts are simply added.
+- Setup: factorise each A_i once with sparse LU (splu). Each PCG iteration: p pairs of triangular solves.
+- Check: at N=64, p=2, ell=0, AS-PCG matches the direct solve to about 6.3e-11, consistent with the 1e-10 tolerance.
+IF ASKED "why is PCG allowed?": principal submatrices of an SPD matrix are SPD. The strips cover every node, so for any v != 0 some R_i v != 0, and the sum is SPD.
+DON'T CLAIM a parallel speedup: the local solves are independent, but we run them one after another.
+
 We never construct a local inverse in the production solver. SciPy sparse LU objects perform each solve and are reused throughout PCG. The sum is classical additive Schwarz without overlap weighting. Every local principal matrix is SPD, and coverage makes the global sum positive definite. The corrections can be computed independently from the same global residual. Our implementation executes them serially, so this is potential parallelism rather than measured parallel speedup.
 Source: src/utils/solvers.py; results/exercise_7.csv.
 -->
@@ -292,6 +311,12 @@ Source: src/utils/solvers.py; results/exercise_7.csv.
 Fixed $N=64$, $n=4225$, one-sided extension $\delta=\ell h$.
 
 <!--
+SAY:
+- Two trends. First, more overlap means fewer iterations: neighbouring strips share more information, so the local solutions agree better at the interfaces.
+- Second, more strips means more iterations: in one application, information only moves to the neighbouring strips. Smooth, domain-wide error therefore needs many iterations to spread across the whole domain.
+- This is the known weakness of one-level Schwarz without a coarse-grid correction. We did not implement a coarse space.
+IF ASKED about theory: the standard one-level bound gives a condition number of roughly (1 + H/delta)/H^2, with H the strip width. Both trends fit it. Say "consistent with", not "proven", because this is one mesh.
+
 For each strip count, increasing ell from 0 to 4 reduces the measured number of iterations. At fixed ell, increasing p raises the iteration count in these cases. Larger overlap increases each local matrix and the work per local solve. Fewer iterations alone do not identify the fastest total configuration.
 Source: results/exercise_8.csv. This figure reads the saved CSV and does not infer a general monotonicity theorem.
 -->
@@ -311,6 +336,14 @@ At $N=64$, the baseline counts are **259 for CG** and **48 for SSOR-PCG**.
 Entries show AS-PCG iterations. Compare **setup + solve** for a new system.
 
 <!--
+SAY:
+- Every AS-PCG run beats plain CG (259 iterations).
+- Best case: p=2, ell=4 with 13 iterations.
+- Caveat: p=8, ell=0 needs 67 iterations, which is worse than SSOR-PCG (48). Domain decomposition does not always win.
+- Diminishing returns: at p=8, ell=2 to ell=4 only goes from 31 to 29.
+- Overlap costs local work: with p=2, ell=4 each local system has about 65 x 37 unknowns instead of 65 x 33.
+- Setup is paid once, so with many right-hand sides its cost is shared.
+
 The p=2, ell=4 case achieves the lowest iteration count in this study, but we cannot claim it is the fastest with the current timing precision. For repeated right-hand sides, local setup can be amortised. For p=8 and ell=0, AS-PCG even needs more iterations than SSOR-PCG, which is a useful reminder that domain decomposition is not uniformly better. See the backup timing table for the measured setup and solve values.
 Source: results/exercise_8.csv.
 -->
@@ -324,9 +357,16 @@ Source: results/exercise_8.csv.
 - SSOR-PCG reduces iterations substantially in the tested cases
 - Schwarz overlap improves iteration counts while enlarging local solves
 
-**Next measurement:** repeat longer CPU runs to compare total cost reliably.
 
 <!--
+SAY:
+- Back to slide 2: which method handles refinement best?
+- The discretisation is second-order accurate.
+- SSOR gets worse as the mesh is refined (factor 0.58 -> 0.95; 40 -> 351 iterations).
+- Preconditioning clearly reduces iterations (N=32: CG 130, SSOR-PCG 27).
+- Schwarz overlap reduces iterations but makes the local solves bigger.
+- Limitation: the timings are too short to rank the methods by CPU time.
+
 Close by returning to the question: which method handles refinement best? The current iteration evidence favours preconditioning. A firm wall-clock or CPU ranking needs better timing measurements. No parallel performance was measured, and the Schwarz study uses one fixed mesh rather than establishing mesh-independent convergence.
 Sources: results/exercise_2.csv through exercise_8.csv; docs/final_project_check.md.
 -->
@@ -376,6 +416,8 @@ Fixed $N=64$. All values are process CPU seconds.
 A recorded zero is below usable timing resolution. Repeat before ranking.
 
 <!--
+IF ASKED why every value is a multiple of 0.015625: time.process_time() on Windows uses GetProcessTimes(). Windows adds CPU time one scheduler tick at a time, and the timer runs at 64 Hz, so one tick is 1/64 s = 0.015625 s. A solve that finishes between two ticks records 0. The fix: larger N, or repeat each solve many times and average. perf_counter has high resolution but measures wall-clock time, not the CPU time the assignment asks for.
+
 This is a subset of the full ell=0,1,2,4 study. We include the endpoints for each p to illustrate the trade-off and the limitations of these short measurements. All setup-plus-solve values are arithmetic sums of the two saved CSV fields. Do not interpret the zero solve time as no work or report a speedup obtained by dividing by zero.
 Source: results/exercise_8.csv, main saved snapshot. Setup contains index construction, local matrix extraction and factorisation.
 -->

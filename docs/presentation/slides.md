@@ -39,16 +39,15 @@ footer: WI4201 Scientific Computing / Group 38
 
 # Iterative solvers for the Poisson equation
 
-**SSOR, conjugate gradient and additive Schwarz**
+**SSOR, Conjugate Gradient and Additive Schwarz**
 
 Duke Bouwer, Dhania Hotwani, Daniel Moens
 
 TU Delft / WI4201 / Group 38
 
 <!--
-Opening: How can we reduce the work required to solve a sparse Poisson system as the mesh becomes finer? We first verify the discretisation, then compare iterative solvers and investigate overlap in a domain-decomposition preconditioner.
-Suggested main talk: about 12-15 minutes. The final three slides are backup material for questions.
-Source: docs/WI4201_ComputerProject.pdf; source code under src/; saved results CSVs.
+The Poisson equation is used for many different applications across engineering and physics. Therefore, it is very important to have an idea on how to approximate the solution of these types of equations. Solving this equation numerically can become computationally expensive as we increase the resolution of our grid.
+Therefore we ask ourselves, which numerical methods solve the discretized Poisson equation most efficiently as the mesh becomes finer? We first verify the discretisation, then compare iterative solvers and investigate overlap in a domain-decomposition preconditioner.
 -->
 
 ---
@@ -67,7 +66,12 @@ For Schwarz, vary the number of strips and their overlap.
 
 <!--
 Separate discretisation error from iterative error. The direct solve checks the numerical PDE approximation. Iterative methods solve that same discrete system. A faster solver cannot remove the underlying finite-difference truncation error.
-Source: assignment, numerical exercises 1-8.
+
+To solve the Poisson equation numerically, we first discretize it into a system of linear equations.
+
+We then compare SSOR, Conjugate Gradient, and CG with either SSOR or additive Schwarz preconditioning.
+
+Our main objective is to investigate how these methods perform as we refine the computational grid, comparing the number of iterations and CPU time required to reach the same stopping tolerance.
 -->
 
 ---
@@ -90,8 +94,13 @@ The boundary data follow from $b=u_{\mathrm{ex}}|_{\partial\Omega}$.
 **We can measure the error at every grid node.**
 
 <!--
-Differentiate twice in x and y. The second derivatives are -y^2 sin(xy) and -x^2 sin(xy). On the bottom and left edges, b=0. On the top edge b=sin(x), and on the right edge b=sin(y).
-Source: src/utils/problem.py; written report Question 1.
+We consider the Poisson equation on the unit square, with Dirichlet boundary conditions.
+
+For our experiments, we choose the exact solution (u_{\mathrm{ex}}(x,y)=\sin(xy)).
+
+By substituting this into the Poisson equation, we obtain the source function (f(x,y)=(x^2+y^2)\sin(xy)). The boundary conditions follow from evaluating the exact solution along the edges.
+
+Knowing the exact solution allows us to evaluate the accuracy of our numerical approximation.
 -->
 
 ---
@@ -110,8 +119,17 @@ $$
 **Symmetry and positive definiteness allow CG.**
 
 <!--
-The ordering is x-fast, with index j*(N+1)+i in zero-based notation. Assembly starts from a one-dimensional tridiagonal matrix and uses Kronecker products. Clearing only boundary rows would destroy symmetry. The code clears rows and columns consistently and assigns boundary diagonal 1 and RHS b. An alternative diagonal 1/h^2 requires boundary RHS b/h^2 as well.
-Source: src/utils/problem.py; docs/final_project_check.md.
+We divide each coordinate direction into (N) equal intervals, giving a mesh width of (h=1/N).
+
+We then approximate the Laplacian using second-order central finite differences, resulting in the standard five-point stencil.
+
+Each interior grid point interacts with only its four direct neighbours, producing a sparse matrix.
+
+We retain all boundary points as unknowns, giving a total of ((N+1)^2) unknowns.
+
+To incorporate the Dirichlet boundary conditions, we move the known boundary contributions to the right-hand side and impose identity equations at the boundary, modifying both rows and columns.
+
+This preserves symmetry and positive definiteness, which are essential properties for applying the Conjugate Gradient method.
 -->
 
 ---
@@ -125,8 +143,17 @@ Source: src/utils/problem.py; docs/final_project_check.md.
 Observed orders: **1.93** and **1.98** for $N=8,16,32$.
 
 <!--
-The sparse direct solution isolates discretisation error. We plot the infinity norm of the difference from the exact nodal solution. The observed order is log(error_coarse/error_fine)/log(h_coarse/h_fine). As h halves, error approaches a reduction by four. The finest saved error is about 8.71e-7.
-Source: results/exercise_2.csv. Figure produced by prepare_figures.py from the saved CSV.
+Before comparing the iterative solvers, we first verify that our discretization behaves as expected.
+
+We solve the discrete system using a sparse direct solver and calculate the maximum difference between the numerical solution and our known exact solution.
+
+Because we use second-order central differences, we expect the discretization error to decrease approximately by a factor of four whenever we halve the mesh width.
+
+Our results show observed convergence orders of 1.93 and 1.98 for the successive grid refinements.
+
+Both are close to the theoretical order of two, confirming that our implementation exhibits the expected second-order accuracy.
+
+Due to the fact that A^h is SPD we could have used Cholesky decomposition, we did not since SciPy library does not have a sparse Cholesky direct solver command. 
 -->
 
 ---
@@ -146,8 +173,15 @@ $$
 Schwarz setup time includes the local sparse factorisations.
 
 <!--
-The implementation uses time.process_time through the shared timed wrapper. This measures process CPU time rather than elapsed wall-clock time. Explicit true-residual checks add a sparse matrix-vector product to PCG. The same numerical stopping criterion is essential to a fair comparison.
-Source: src/utils/timing.py; src/utils/solvers.py; assignment timing instructions.
+Finally, to ensure a fair comparison, all iterative methods start from the zero vector and use the same stopping criterion.
+
+We calculate the true residual as the difference between the right-hand side and the matrix applied to our current approximation.
+
+We stop once the relative residual falls below (10^{-10}).
+
+We also count one forward and backward SSOR sweep as one iteration, and exclude assembly and preconditioner setup from solver CPU time.
+
+With these conventions established, we can now compare the convergence and computational efficiency of the different methods.
 -->
 
 ---
